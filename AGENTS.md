@@ -86,10 +86,24 @@ Which feature needs `std` is tabulated in the feature flag matrix in
   exempts tests). The decoder reads untrusted screenshots, so return
   an error instead; where a value is provably present, use
   `expect("why")` or a helper such as `decoder.rs`'s `read_array`.
+- `clippy::too_many_lines` is on, with the threshold and the counts it
+  was chosen against in `clippy.toml`. Exempt a function with
+  `#[expect(clippy::too_many_lines, reason = "...")]`, never
+  `#[allow]`: an `expect` goes unfulfilled once the function shrinks
+  below the threshold, so the exemption is removed rather than left as
+  a standing licence to grow back.
 - String literals: use the Rust idiom (double-quoted). The project's
   Python convention of preferring single quotes does not apply here.
 - Line wrapping: `rustfmt` handles Rust source. For shell scripts and
   documentation, wrap at 80 characters.
+- Source files over 1,500 lines are listed in
+  `tools/source-size-baseline` and may not grow past their entry. The
+  list is currently empty. Making an oversize file longer, or taking a
+  new file past the threshold, means raising or adding its entry by hand
+  in the same pull request and saying in the description why the file
+  should grow rather than split. Shrinking needs no edit:
+  `python3 -I tools/source-size-ratchet.py --update` lowers entries and
+  never raises one.
 
 ## Cross-repo relationships
 
@@ -102,15 +116,15 @@ Which feature needs `std` is tabulated in the feature flag matrix in
   crates.io release with the `qr` and `serde` features, behind
   `shakenfist-spice-renderer`'s optional `digest-decode` feature.
 
-## Design decisions
+## Further reading
 
-`docs/design-decisions.md` is the reference for why the crate's API
-surface, feature flags and distribution are shaped as they are. Read it
-before proposing a change to any of them.
+Two pages under `docs/` hold the reasoning this file only points at.
+Read the relevant one before proposing a change it covers, rather than
+inferring the intent from the code.
 
-## Wire format
-
-The visual-digest wire format spec is `docs/visual-digest-format.md`.
-
-**Do not change the wire format** without updating the spec doc and the
-golden test fixtures in `shakenfist-visual-digest/tests/golden/`.
+- `docs/design-decisions.md` — why the API surface, the feature flags
+  and the distribution are shaped as they are.
+- `docs/visual-digest-format.md` — the wire format specification. **Do
+  not change the wire format** without updating that page and the golden
+  test fixtures in `shakenfist-visual-digest/tests/golden/` in the same
+  change.

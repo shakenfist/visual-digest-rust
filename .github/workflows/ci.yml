@@ -125,6 +125,49 @@ jobs:
             cargo test -p shakenfist-visual-digest --no-default-features
         timeout-minutes: 10
 
+  # The source size ratchet, from shakenfist/development's
+  # templates/source-size-ratchet/. The pre-commit hook of the same name
+  # gates commits made with hooks installed; this job is what gates a
+  # merge, and a branch pushed with --no-verify. It deliberately sits
+  # outside check_paths: the hook is `always_run` because a source file
+  # anywhere, the baseline or the exclude file can change the verdict,
+  # and the check takes seconds, so there is nothing to save by filtering
+  # it.
+  source-size-ratchet:
+    name: source size ratchet
+    runs-on: [self-hosted, static]
+    timeout-minutes: 15
+    # Fork-guarded, because the job runs tools/source-size-ratchet.py
+    # from the checkout, which a fork can edit, and this fleet's CI
+    # runs on self-hosted runners: running a fork's version of the
+    # script would be arbitrary code execution on our own
+    # infrastructure. The consequence is deliberate: a fork pull
+    # request reports no ratchet verdict. Do not drop the guard to
+    # regain it; run the ratchet from a trusted workflow against a
+    # pinned copy of the script instead.
+    if: >-
+      github.event_name != 'pull_request'
+      || github.event.pull_request.head.repo.full_name == github.repository
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.ref }}-source-size-ratchet
+      cancel-in-progress: true
+    # Read-only: the job runs a script from the checkout and needs no more.
+    permissions:
+      contents: read
+    steps:
+      # Nothing here pushes, and the script below would otherwise find the
+      # token in the checkout's git config.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      # -I (isolated mode) keeps tools/ off sys.path, so a module a pull
+      # request plants there, such as tools/fnmatch.py, cannot shadow
+      # the standard library and run inside the check. No path filter,
+      # for the same reason the hook is `always_run`.
+      - name: Check source files against the baseline
+        run: python3 -I tools/source-size-ratchet.py
+
   automated_reviewer:
     name: Automated reviewer
     # The needs: list and the if: below are the "review only once CI

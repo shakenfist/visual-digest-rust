@@ -1,1 +1,24 @@
 allow-unwrap-in-tests = true
+
+# Threshold for clippy::too_many_lines, enabled as a warning in the root
+# Cargo.toml. A number is a measurement rather than a preference, so this
+# one was counted: on 2026-12-06 the workspace had 68 functions of more
+# than one line, as `cargo clippy --workspace --all-targets --all-features`
+# sees them, distributed as
+#
+#     over  40 lines:  7
+#     over  70 lines:  3
+#     over 100 lines:  2
+#     over 120 lines:  1
+#
+# Everything a person would call ordinary tops out at 102 lines, and the
+# next function up is 245: `decoder::decode`, a flat sequential parse and
+# tag dispatch, which carries an #[expect] saying so. 120 is the tightest
+# number that leaves that one outlier and nothing else, so the lint fires
+# on the next function to grow rather than on a backlog. Clippy's default
+# of 100 would instead have asked for exemptions for two flat matches over
+# the wire format's variants -- the shape that is long because the format
+# is wide, not because the code is tangled.
+#
+# Recount before moving this number, and update the counts above with it.
+too-many-lines-threshold = 120

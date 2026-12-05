@@ -5,8 +5,17 @@ members = [
 ]
 resolver = "2"
 
-# unwrap() turns a recoverable error into a panic. Warn here and let the
-# `-D warnings` clippy run in scripts/check-rust.sh make it fatal, so a
-# refactor in progress still builds locally. clippy.toml exempts tests.
+# Both lints here are "warn" rather than "deny" so that a refactor in
+# progress still builds locally; the `-D warnings` clippy run in
+# scripts/check-rust.sh is what makes them fatal in CI and pre-commit.
 [workspace.lints.clippy]
+# unwrap() turns a recoverable error into a panic. clippy.toml exempts
+# tests.
 unwrap_used = "warn"
+# A function that is too long rarely got there in one change, and a
+# reviewer scoped to a diff cannot see the sum. clippy.toml holds the
+# threshold and the counts it was chosen against. Exemptions are
+# #[expect(clippy::too_many_lines, reason = "...")], never #[allow]: an
+# expect is unfulfilled once the function shrinks, so rustc removes the
+# licence to grow back instead of leaving it lying around.
+too_many_lines = "warn"

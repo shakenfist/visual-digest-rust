@@ -129,6 +129,17 @@ pub enum DecodeError {
 ///
 /// Returns [`DecodeError`] on any structural violation. The decoder never
 /// panics on adversarial input.
+#[expect(
+    clippy::too_many_lines,
+    reason = "A flat walk through the payload in wire order, then a flat \
+              dispatch over the raw-record tags. Both are long because \
+              the format is wide, not because the control flow is \
+              involved, and the length is what makes a reader able to \
+              check the code against docs/visual-digest-format.md field \
+              by field. Splitting it per section would hide the order \
+              the bytes are actually consumed in, which is the one \
+              thing a strict decoder has to get right."
+)]
 pub fn decode(bytes: &[u8]) -> Result<Digest, DecodeError> {
     // -------------------------------------------------------------------------
     // 1. Minimum length check.

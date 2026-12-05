@@ -86,6 +86,12 @@ Which feature needs `std` is tabulated in the feature flag matrix in
   exempts tests). The decoder reads untrusted screenshots, so return
   an error instead; where a value is provably present, use
   `expect("why")` or a helper such as `decoder.rs`'s `read_array`.
+- `clippy::too_many_lines` is on, with the threshold and the counts it
+  was chosen against in `clippy.toml`. Exempt a function with
+  `#[expect(clippy::too_many_lines, reason = "...")]`, never
+  `#[allow]`: an `expect` goes unfulfilled once the function shrinks
+  below the threshold, so the exemption is removed rather than left as
+  a standing licence to grow back.
 - String literals: use the Rust idiom (double-quoted). The project's
   Python convention of preferring single quotes does not apply here.
 - Line wrapping: `rustfmt` handles Rust source. For shell scripts and

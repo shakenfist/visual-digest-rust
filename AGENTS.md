@@ -96,6 +96,14 @@ Which feature needs `std` is tabulated in the feature flag matrix in
   Python convention of preferring single quotes does not apply here.
 - Line wrapping: `rustfmt` handles Rust source. For shell scripts and
   documentation, wrap at 80 characters.
+- Source files over 1,500 lines are listed in
+  `tools/source-size-baseline` and may not grow past their entry. The
+  list is currently empty. Making an oversize file longer, or taking a
+  new file past the threshold, means raising or adding its entry by hand
+  in the same pull request and saying in the description why the file
+  should grow rather than split. Shrinking needs no edit:
+  `python3 -I tools/source-size-ratchet.py --update` lowers entries and
+  never raises one.
 
 ## Cross-repo relationships
 

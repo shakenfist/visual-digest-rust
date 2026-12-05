@@ -33,9 +33,37 @@ repos:
     hooks:
       - id: skillsaw
 
-  # Rust formatting and linting via Docker
+  # Local hooks. The ratchet is first because it takes well under a
+  # second, while rust-check builds a Docker image.
   - repo: local
     hooks:
+      # The source size ratchet, from shakenfist/development's
+      # templates/source-size-ratchet/. CI runs this hook's script from
+      # ci.yml, because this repository runs its hooks one job at a time
+      # rather than with a single `pre-commit run --all-files`: without
+      # that job the hook would gate only commits made with hooks
+      # installed, and never a branch pushed with --no-verify.
+      - id: source-size-ratchet
+        name: source size ratchet
+        # python3 rather than relying on the copy's executable bit,
+        # which a copy made by hand or through a web editor can lose.
+        # -I (isolated mode) keeps tools/ off sys.path, so a module a
+        # pull request plants there, such as tools/fnmatch.py, cannot
+        # shadow the standard library and run inside the hook.
+        entry: python3 -I tools/source-size-ratchet.py
+        # The script is stdlib only, so it needs no managed environment.
+        language: system
+        # It measures the whole tree against the baseline, not the
+        # files in the commit: a file's verdict depends on its entry in
+        # tools/source-size-baseline, and that file is not source.
+        pass_filenames: false
+        # Any source file, the baseline or the exclude file can change
+        # the verdict, including on a commit that touches only one of
+        # the latter two, so there is no `files:` pattern that is not
+        # narrower than what the check reads.
+        always_run: true
+
+      # Rust formatting and linting via Docker
       - id: rust-check
         name: rustfmt and clippy
         description: Run rustfmt --check and clippy -D warnings via Docker

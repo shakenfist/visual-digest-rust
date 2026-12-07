@@ -129,10 +129,10 @@ jobs:
   # templates/source-size-ratchet/. The pre-commit hook of the same name
   # gates commits made with hooks installed; this job is what gates a
   # merge, and a branch pushed with --no-verify. It deliberately sits
-  # outside check_paths: the hook is `always_run` because a source file
-  # anywhere, the baseline or the exclude file can change the verdict,
-  # and the check takes seconds, so there is nothing to save by filtering
-  # it.
+  # outside check_paths: the hook is `always_run` because any tracked
+  # file the tool measures, either baseline or either exclude file can
+  # change the verdict, and the check takes seconds, so there is nothing
+  # to save by filtering it.
   source-size-ratchet:
     name: source size ratchet
     runs-on: [self-hosted, static]

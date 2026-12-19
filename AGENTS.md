@@ -104,6 +104,11 @@ Which feature needs `std` is tabulated in the feature flag matrix in
   should grow rather than split. Shrinking needs no edit:
   `python3 -I tools/source-size-ratchet.py --update` lowers entries and
   never raises one.
+- A comment block over 15 lines (full-line `#` or `//` comments, not
+  `///` or `//!` doc comments) is ratcheted the same way against
+  `tools/comment-block-baseline`: lengthening or adding one fails the
+  hook until its entry is raised by hand, with the reason in the pull
+  request description.
 
 ## Cross-repo relationships
 
